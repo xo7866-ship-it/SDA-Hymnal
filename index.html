@@ -6,12 +6,16 @@
   <title>SDA찬미가</title>
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="apple-touch-icon" href="logo.png">
-  <link rel="stylesheet" href="style.css?v=4">
+  <script>
+    if (navigator.standalone) document.documentElement.classList.add("ios-home");
+  </script>
+  <link rel="stylesheet" href="style.css?v=5">
   <script defer src="sealed/library.js"></script>
   <script defer src="themes.js"></script>
   <script defer src="access.js?v=4"></script>
 </head>
 <body class="locked">
+  <div id="status-edge" aria-hidden="true"></div>
   <div id="entrance">
     <form id="unlock" hidden>
       <div class="brand"><img src="logo.png" alt="" width="40" height="40">SDA찬미가</div>

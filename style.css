@@ -45,7 +45,17 @@ body {
 }
 svg { width: 21px; height: 21px; stroke: currentColor; stroke-width: 1.8; fill: none; stroke-linecap: round; stroke-linejoin: round; flex: none }
 .symbols, [hidden], .mobile, #backdrop { display: none }
-#entrance, .locked > :not(#entrance) { display: none }
+#status-edge, #entrance, .locked > :not(#entrance, #status-edge) { display: none }
+/* Keep a solid top edge even while the header is hidden during sign-in or reading. */
+@media (orientation: portrait) and (max-width: 600px) {
+  .ios-home { --safe-top: calc(env(safe-area-inset-top, 0px) + 32px) }
+  .ios-home #status-edge {
+    display: block; position: fixed; inset: 0 0 auto; z-index: 3;
+    height: var(--safe-top); background: var(--paper);
+  }
+  .ios-home .drawer #status-edge { background: var(--panel) }
+  .ios-home .worship #status-edge { background: var(--mint) }
+}
 .locked #entrance {
   position: fixed; inset: 0; display: grid; place-items: center; overflow: auto;
   padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
