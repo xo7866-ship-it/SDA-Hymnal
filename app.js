@@ -4,7 +4,7 @@ const body = document.body;
 const list = $("#list");
 const query = $("#query");
 const page = $("#page");
-const mobile = matchMedia("(max-width: 820px)");
+const mobile = matchMedia("(max-width: 820px), (max-width: 960px) and (max-height: 520px)");
 const firstReading = 760;
 const normalize = text => text.normalize().toLowerCase().replace(/\s/g, "");
 const entries = hymnal.map(([title, lines], index) => ({
@@ -189,8 +189,13 @@ function drawer(open) {
 }
 function search() {
   focusMode(false);
+  if (mobile.matches && (collection || filter !== "all")) {
+    collection = "";
+    filter = "all";
+    renderList();
+  }
   drawer(true);
-  query.focus();
+  query.focus({preventScroll: true});
   query.select();
 }
 $("#browse").onclick = search;

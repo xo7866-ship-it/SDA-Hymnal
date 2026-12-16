@@ -1,5 +1,9 @@
 * { box-sizing: border-box }
 :root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
   --paper: #fffefa;
   --panel: #faf9f5;
   --field: white;
@@ -26,12 +30,14 @@
   --gold: #b4995f;
 }
 body {
+  --header-height: 76px;
   margin: 0;
+  padding: calc(var(--header-height) + var(--safe-top)) var(--safe-right) var(--safe-bottom) var(--safe-left);
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
   display: grid;
-  grid-template: 76px minmax(0, 1fr) / clamp(315px, 25.5vw, 395px) minmax(0, 1fr);
+  grid-template: minmax(0, 1fr) / clamp(315px, 25.5vw, 395px) minmax(0, 1fr);
   font: 16px/1.5 "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   letter-spacing: -.025em;
   background: var(--paper);
@@ -42,6 +48,7 @@ svg { width: 21px; height: 21px; stroke: currentColor; stroke-width: 1.8; fill: 
 #entrance, .locked > :not(#entrance) { display: none }
 .locked #entrance {
   position: fixed; inset: 0; display: grid; place-items: center; overflow: auto;
+  padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
   background: #fff6e6 url(morning.png) 72% center / cover no-repeat;
 }
 #unlock {
@@ -65,7 +72,13 @@ button:hover:enabled { background-color: var(--hover) }
 button:disabled { opacity: .35; cursor: default }
 :focus-visible { outline: 2px solid var(--green); outline-offset: -2px }
 header, nav, .brand, .toolbar, .actions, .summary, .searchbar, label, #filters { display: flex; align-items: center }
-header { grid-column: 1/-1; justify-content: space-between; padding: 0 2.4vw; border-bottom: 1px solid var(--line) }
+header {
+  --gutter: 2.4vw;
+  position: fixed; inset: 0 0 auto; z-index: 1;
+  height: calc(var(--header-height) + var(--safe-top));
+  padding: var(--safe-top) calc(var(--safe-right) + var(--gutter)) 0 calc(var(--safe-left) + var(--gutter));
+  justify-content: space-between; background: var(--paper); border-bottom: 1px solid var(--line);
+}
 .brand { color: #663722; font: 850 29px var(--serif); gap: 11px; letter-spacing: .045em }
 .dark .brand { color: #ffefd8 }
 .brand img { border-radius: 21% }
@@ -186,7 +199,7 @@ article.sheet { padding: 16px; background: white }
 .sheet img { display: block; width: var(--zoom); margin: auto }
 .dark .sheet { background: #151515 }
 .dark .sheet img { filter: invert(.92) }
-.focused { display: block }
+.focused, body.worship { display: block; padding-top: var(--safe-top) }
 .focused header, .focused aside { display: none }
 .focused main { height: 100% }
 .focused .banner { min-height: 90px; background: var(--panel); color: var(--text) }
@@ -238,7 +251,6 @@ article.sheet { padding: 16px; background: white }
 #share-result { font-size: 13px; color: var(--green); margin-bottom: 12px }
 #share-url { display: block; margin-top: 5px; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px; font-size: 14px }
 
-body.worship { display: block }
 .worship header, .worship aside, .banner button span { display: none }
 .worship main { height: 100% }
 #service { background: var(--mint); color: var(--green); padding: 8px 3%; flex: none }
@@ -253,25 +265,35 @@ body.worship { display: block }
 .worship:not(.focused) .banner { min-height: clamp(140px, 14vw, 220px) }
 .worship:not(.focused) h1 { font-size: clamp(27px, 2.7vw, 42px) }
 
-@media (max-width: 820px) {
-  body { grid-template: 64px minmax(0,1fr) / 100% }
-  header { padding: 0 10px }
+@media (max-width: 820px), (max-width: 960px) and (max-height: 520px) {
+  body { --header-height: 104px; grid-template-columns: 100% }
+  header { --gutter: 14px; display: grid; grid-template: 52px 42px / auto 1fr }
   .brand { font-size: 20px; letter-spacing: -.025em; gap: 6px; white-space: nowrap }
   .brand img { width: 32px; height: 32px }
   .mobile { display: inline-flex }
-  nav { gap: 2px }
+  nav { gap: 2px; justify-self: end }
   nav span, nav i, kbd { display: none }
-  nav button { padding: 0 7px; gap: 5px }
-  aside { display: none; position: fixed; inset: 0 auto 0 0; width: min(400px,100%); z-index: 2; --pad: 16px; padding-top: 16px }
+  nav button { padding: 0 7px; gap: 5px; min-width: 40px; min-height: 42px }
+  #browse {
+    grid-column: 1 / -1; height: 42px; padding: 0 13px; justify-content: start; gap: 10px;
+    background: var(--field); border: 1px solid var(--line); border-radius: 12px;
+    color: var(--muted); font-size: 15px; white-space: nowrap;
+  }
+  #browse svg { color: var(--green); width: 20px; height: 20px }
+  #browse:active { border-color: var(--green); background: var(--mint) }
+  aside {
+    display: none; position: fixed; inset: 0 auto 0 0; width: min(calc(400px + var(--safe-left)),100%); z-index: 2;
+    --pad: 14px; padding: calc(14px + var(--safe-top)) var(--safe-right) var(--safe-bottom) var(--safe-left);
+  }
   .drawer aside { display: flex }
   .drawer #backdrop { display: block; position: fixed; inset: 0; z-index: 1; background: #14272166 }
   input { font-size: 16px }
-  .banner { min-height: clamp(138px, 30vw, 188px); padding-inline: 12px; gap: 4px }
+  .banner { min-height: clamp(104px, 26vw, 160px); padding: 10px 12px; gap: 4px }
   .banner button { min-width: 35px; height: 35px; min-height: 35px }
   h1 { font-size: clamp(23px, 5.5vw, 32px); width: 62% }
   #chapter { margin-bottom: 5px; font-size: 15px }
   .toolbar { gap: 2px; padding: 0 10px }
-  .toolbar > button { height: 54px; font-size: 15px; min-width: 64px; gap: 5px }
+  .toolbar > button { height: 48px; font-size: 15px; min-width: 64px; gap: 5px }
   .actions { gap: 0 }
   .actions button { min-width: 36px }
   .toolbar svg { width: 18px; height: 18px }
@@ -297,6 +319,7 @@ body.worship { display: block }
   nav { gap: 0 }
 }
 @media (max-width: 355px) {
+  header { --gutter: 10px }
   .brand { font-size: 17px; gap: 4px }
   .brand img { width: 26px; height: 26px }
   nav button { min-width: 31px }
@@ -318,10 +341,22 @@ body.worship { display: block }
   nav button { padding: 0 4px }
 }
 @media (max-height: 620px) {
-  body { grid-template-rows: 50px minmax(0,1fr) }
+  body { --header-height: 50px }
   .banner, .focused .banner { min-height: 76px; padding-block: 8px }
   h1, .focused h1 { font-size: 20px; width: 70% }
   #chapter { display: inline; margin-right: 10px; font-size: 15px }
   .toolbar > button { height: 44px }
   article { padding-top: 15px }
+}
+@media (max-width: 820px) and (max-height: 620px) {
+  body { --header-height: 94px }
+  header { grid-template-rows: 48px 38px }
+  #browse { height: 38px }
+}
+@media (min-width: 620px) and (max-width: 820px) and (max-height: 620px),
+       (min-width: 821px) and (max-width: 960px) and (max-height: 520px) {
+  body { --header-height: 54px }
+  header { grid-template: 1fr / auto 1fr auto; gap: 12px }
+  #browse { grid-area: 1 / 2; min-width: 0; font-size: 14px }
+  #browse span { overflow: hidden; text-overflow: ellipsis }
 }
