@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SDA찬미가</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="apple-touch-icon" href="logo.png">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="sealed/library.js"></script>
+  <script defer src="themes.js"></script>
+  <script defer src="access.js"></script>
+</head>
+<body class="locked">
+  <div id="entrance">
+    <form id="unlock">
+      <div class="brand"><img src="logo.png" alt="" width="40" height="40">SDA찬미가</div>
+      <label for="password">비밀번호</label>
+      <input type="password" id="password" inputmode="numeric" required autocomplete="current-password" placeholder="비밀번호를 입력하세요">
+      <button type="submit">열기</button>
+      <div id="message" role="alert"></div>
+    </form>
+  </div>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><path d="M3 4v5h5M3.5 8.5a9.2 9.2 0 1 1-.3 6M12 7v5l3.5 2"/></symbol>
+    <symbol id="bookmark" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-4.5L5 21Z"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M20.8 14a9.1 9.1 0 0 1-10.9-11A9.2 9.2 0 1 0 20.8 14Z"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19m0-14-1.4 1.4M6.4 17.6 5 19"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="lines" viewBox="0 0 24 24"><path d="M3 5h18M3 10h13M3 15h18M3 20h11"/></symbol>
+    <symbol id="notes" viewBox="0 0 24 24"><path d="M8.5 17.8V6L21 3v12"/><ellipse cx="5.3" cy="18" rx="3.2" ry="2.65"/><ellipse cx="17.8" cy="15" rx="3.2" ry="2.65"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5"/></symbol>
+    <symbol id="shrink" viewBox="0 0 24 24"><path d="M3 8h5V3m13 5h-5V3M3 16h5v5m13-5h-5v5"/></symbol>
+    <symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="sort" viewBox="0 0 24 24"><path d="M7 20V4L3 8m14-4v16l4-4"/></symbol>
+    <symbol id="music-list" viewBox="0 0 24 24"><path d="M3 5h12M3 10h8M3 15h5M17 17V6l4 1.5"/><ellipse cx="13.8" cy="17.5" rx="3.2" ry="2.7"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l13-8Z" fill="currentColor"/></symbol>
+  </svg>
+  <header>
+    <div class="brand">
+      <img src="logo.png" alt="" width="40" height="40">SDA찬미가
+    </div>
+    <nav aria-label="개인 메뉴">
+      <button id="worship" aria-haspopup="dialog" aria-label="경배와 찬양"><svg><use href="#music-list"/></svg><span>경배와 </span>찬양</button>
+      <button id="browse" class="mobile" aria-label="검색 및 목록"><svg><use href="#search"/></svg><span>검색</span></button>
+      <button id="history" aria-label="최근 본 항목" title="최근 본 항목"><svg><use href="#clock"/></svg><span>최근 본 항목</span></button>
+      <button id="saved" aria-label="북마크" title="북마크"><svg><use href="#bookmark"/></svg><span>북마크</span></button>
+      <i></i>
+      <button id="theme" aria-label="다크 모드"><svg><use href="#moon"/></svg></button>
+    </nav>
+  </header>
+  <div id="backdrop"></div>
+  <aside aria-label="목록">
+    <div class="searchbar">
+      <div class="field">
+        <svg><use href="#search"/></svg>
+        <input id="query" type="search" placeholder="장 번호, 제목, 가사 검색" aria-label="장 번호, 제목, 가사 및 교독문 본문 검색" autocomplete="off" enterkeyhint="search">
+        <kbd>/</kbd>
+        <button id="clear" aria-label="검색어 지우기" hidden><svg><use href="#cross"/></svg></button>
+      </div>
+      <button class="mobile" id="close" aria-label="목록 닫기"><svg><use href="#cross"/></svg></button>
+    </div>
+    <div id="filters" aria-label="종류 선택">
+      <button data-filter="all" aria-pressed="true">전체</button>
+      <button data-filter="song">찬미가</button>
+      <button data-filter="reading">교독문</button>
+    </div>
+    <div class="summary">
+      <span id="count" role="status"></span>
+      <button id="reset" hidden aria-label="전체 목록으로 돌아가기"><svg><use href="#cross"/></svg></button>
+      <label id="order"><svg><use href="#sort"/></svg><span>번호순</span>
+        <select aria-label="목록 정렬"><option value="number">번호순</option><option value="title">제목순</option></select>
+      </label>
+    </div>
+    <div id="list"></div>
+  </aside>
+  <main>
+    <div id="service" hidden>
+      <strong><svg><use href="#music-list"/></svg>경배와 찬양</strong>
+      <span id="progress" aria-live="polite"></span>
+      <span id="upcoming"></span>
+      <button id="edit" aria-haspopup="dialog">찬양 순서</button>
+      <button id="exit"><svg><use href="#cross"/></svg>종료</button>
+    </div>
+    <div class="banner">
+      <button id="prev" aria-label="이전 장" title="이전 장 (←)"><svg><use href="#arrow"/></svg><span>이전 곡</span></button>
+      <h1 aria-live="polite"><span id="chapter"></span><span id="title"></span></h1>
+      <button id="next" aria-label="다음 장" title="다음 장 (→)"><span>다음 곡</span><svg><use href="#arrow"/></svg></button>
+    </div>
+    <div class="toolbar">
+      <button id="words"><svg><use href="#lines"/></svg><span>가사</span></button>
+      <button id="score"><svg><use href="#notes"/></svg>악보</button>
+      <div class="actions">
+        <button id="mark" aria-label="북마크 추가"><svg><use href="#bookmark"/></svg></button>
+        <i></i>
+        <button id="smaller"><span>가</span><svg hidden><use href="#search"/></svg>−</button>
+        <button id="larger"><span>가</span><svg hidden><use href="#search"/></svg>+</button>
+        <i></i>
+        <button id="focus" aria-label="집중 모드"><svg><use href="#expand"/></svg></button>
+      </div>
+    </div>
+    <article id="page" tabindex="0" aria-label="본문"></article>
+  </main>
+  <dialog id="planner" aria-labelledby="planner-title">
+    <div class="dialog-head">
+      <h2 id="planner-title"><svg><use href="#music-list"/></svg>경배와 찬양</h2>
+      <button id="dismiss" aria-label="닫기"><svg><use href="#cross"/></svg></button>
+    </div>
+    <div class="field">
+      <svg><use href="#search"/></svg>
+      <input id="find-song" type="search" placeholder="장 번호, 제목, 가사로 곡 찾기" aria-label="찬양할 곡 검색" autocomplete="off" enterkeyhint="search">
+      <button id="clear-song" aria-label="곡 검색어 지우기" hidden><svg><use href="#cross"/></svg></button>
+    </div>
+    <div id="matches"></div>
+    <h3>찬양 순서 <span id="total" role="status"></span></h3>
+    <ol id="playlist"></ol>
+    <button id="start"><svg><use href="#play"/></svg><span>경배와 찬양 시작</span></button>
+  </dialog>
+</body>
+</html>
