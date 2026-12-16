@@ -11,6 +11,80 @@ function unseal(data, name) {
 
 const form = document.querySelector("#unlock");
 const message = document.querySelector("#message");
+const remember = document.querySelector("#remember");
+const forget = document.querySelector("#forget");
+
+// IndexedDB can store a non-extractable CryptoKey without exporting its bytes.
+function keyStore(mode, action) {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open("sda-hymnal-access", 1);
+    request.onupgradeneeded = () => request.result.createObjectStore("keys");
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const db = request.result;
+      try {
+        const tx = db.transaction("keys", mode);
+        const result = action(tx.objectStore("keys"));
+        tx.oncomplete = () => resolve(result.result);
+        tx.onabort = () => reject(tx.error);
+      } catch (error) {
+        reject(error);
+      } finally {
+        db.close();
+      }
+    };
+  });
+}
+
+async function unlockLibrary() {
+  const bytes = await unseal(library.data, "library");
+  hymnal = JSON.parse(new TextDecoder().decode(bytes));
+}
+
+function showHymnal() {
+  const script = document.createElement("script");
+  script.src = "app.js?v=2";
+  script.onload = () => {
+    document.body.classList.remove("locked");
+    form.parentElement.remove();
+    reveal("center");
+  };
+  script.onerror = () => {
+    form.hidden = false;
+    message.textContent = "화면을 불러오지 못했습니다. 새로고침해 주세요.";
+  };
+  document.head.append(script);
+}
+
+async function restoreAccess() {
+  try {
+    accessKey = await keyStore("readonly", store => store.get("library"));
+    if (accessKey) {
+      await unlockLibrary();
+      forget.hidden = false;
+      showHymnal();
+      return;
+    }
+  } catch {
+    if (!accessKey) {
+      remember.checked = false;
+      remember.disabled = true;
+      message.textContent = "브라우저 저장소를 사용할 수 없어 자동 로그인이 꺼졌습니다.";
+    }
+    accessKey = null;
+  }
+  form.hidden = false;
+}
+
+forget.onclick = async () => {
+  try {
+    await keyStore("readwrite", store => store.delete("library"));
+    location.reload();
+  } catch {
+    alert("자동 로그인을 해제하지 못했습니다. 브라우저에서 이 사이트의 데이터를 지워 주세요.");
+  }
+};
+
 form.onsubmit = async event => {
   event.preventDefault();
   const password = document.querySelector("#password");
@@ -24,19 +98,17 @@ form.onsubmit = async event => {
     accessKey = await crypto.subtle.deriveKey({
       name: "PBKDF2", salt: decodeBytes(library.salt), iterations: library.iterations, hash: "SHA-256"
     }, material, {name: "AES-GCM", length: 256}, false, ["decrypt"]);
-    hymnal = JSON.parse(new TextDecoder().decode(await unseal(library.data, "library")));
+    await unlockLibrary();
     password.value = "";
-    const script = document.createElement("script");
-    script.src = "app.js?v=2";
-    script.onload = () => {
-      document.body.classList.remove("locked");
-      form.parentElement.remove();
-      reveal("center");
-    };
-    script.onerror = () => {
-      message.textContent = "화면을 불러오지 못했습니다. 새로고침해 주세요.";
-    };
-    document.head.append(script);
+    if (remember.checked) {
+      try {
+        await keyStore("readwrite", store => store.put(accessKey, "library"));
+        forget.hidden = false;
+      } catch {
+        alert("자동 로그인을 저장하지 못했습니다. 이번에는 비밀번호로만 접속합니다.");
+      }
+    }
+    showHymnal();
   } catch (error) {
     message.textContent = error.name === "OperationError" ? "비밀번호가 맞지 않습니다." :
       "자료를 열 수 없습니다. 최신 브라우저에서 다시 열어 주세요.";
@@ -45,6 +117,8 @@ form.onsubmit = async event => {
     submit.textContent = "열기";
   }
 };
+
+restoreAccess();
 
 // Script payloads keep individual scores available from a local file as well as HTTPS.
 const scoreData = new Map();

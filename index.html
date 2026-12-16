@@ -6,17 +6,18 @@
   <title>SDA찬미가</title>
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="apple-touch-icon" href="logo.png">
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
   <script defer src="sealed/library.js"></script>
   <script defer src="themes.js"></script>
-  <script defer src="access.js?v=2"></script>
+  <script defer src="access.js?v=3"></script>
 </head>
 <body class="locked">
   <div id="entrance">
-    <form id="unlock">
+    <form id="unlock" hidden>
       <div class="brand"><img src="logo.png" alt="" width="40" height="40">SDA찬미가</div>
       <label for="password">비밀번호</label>
       <input type="password" id="password" inputmode="numeric" required autocomplete="current-password" placeholder="비밀번호를 입력하세요">
+      <label class="remember"><input type="checkbox" id="remember" checked>이 브라우저에서 자동 로그인</label>
       <button type="submit">열기</button>
       <div id="message" role="alert"></div>
     </form>
@@ -76,6 +77,10 @@
       </label>
     </div>
     <div id="list"></div>
+    <button id="forget" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 15v2"/></svg>
+      자동 로그인 해제
+    </button>
   </aside>
   <main>
     <div id="service" hidden>
