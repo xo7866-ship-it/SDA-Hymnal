@@ -139,7 +139,7 @@ function renderList() {
   const tree = filter === "topics" && !term;
   let results = collection === "history" ? recent.map(n => entries[n-1]) : entries;
   if (collection === "saved") results = results.filter(item => pins.has(item.number));
-  if (filter === "song" || filter === "reading") results = results.filter(item => item.reading === (filter === "reading"));
+  if (filter === "reading") results = results.filter(item => item.reading);
   if (collection !== "history" && $("select").value === "title") {
     results = [...results].sort((a,b) => a.title.localeCompare(b.title, "ko"));
   }
