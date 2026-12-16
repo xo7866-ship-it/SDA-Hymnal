@@ -6,10 +6,10 @@
   <title>SDA찬미가</title>
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="apple-touch-icon" href="logo.png">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
   <script defer src="sealed/library.js"></script>
   <script defer src="themes.js"></script>
-  <script defer src="access.js"></script>
+  <script defer src="access.js?v=2"></script>
 </head>
 <body class="locked">
   <div id="entrance">
@@ -36,6 +36,7 @@
     <symbol id="sort" viewBox="0 0 24 24"><path d="M7 20V4L3 8m14-4v16l4-4"/></symbol>
     <symbol id="music-list" viewBox="0 0 24 24"><path d="M3 5h12M3 10h8M3 15h5M17 17V6l4 1.5"/><ellipse cx="13.8" cy="17.5" rx="3.2" ry="2.7"/></symbol>
     <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="link" viewBox="0 0 24 24"><path d="m9 15 6-6m-4-2 3-3a4.25 4.25 0 0 1 6 6l-3 3m-4 4-3 3a4.25 4.25 0 0 1-6-6l3-3"/></symbol>
     <symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l13-8Z" fill="currentColor"/></symbol>
   </svg>
   <header>
@@ -56,7 +57,7 @@
     <div class="searchbar">
       <div class="field">
         <svg><use href="#search"/></svg>
-        <input id="query" type="search" placeholder="장 번호, 제목, 가사 검색" aria-label="장 번호, 제목, 가사 및 교독문 본문 검색" autocomplete="off" enterkeyhint="search">
+        <input id="query" type="search" placeholder="장 번호, 제목, 가사, 주제" aria-label="장 번호, 제목, 가사, 주제 및 교독문 검색" autocomplete="off" enterkeyhint="search">
         <kbd>/</kbd>
         <button id="clear" aria-label="검색어 지우기" hidden><svg><use href="#cross"/></svg></button>
       </div>
@@ -66,6 +67,7 @@
       <button data-filter="all" aria-pressed="true">전체</button>
       <button data-filter="song">찬미가</button>
       <button data-filter="reading">교독문</button>
+      <button data-filter="topics">주제별</button>
     </div>
     <div class="summary">
       <span id="count" role="status"></span>
@@ -105,18 +107,25 @@
   </main>
   <dialog id="planner" aria-labelledby="planner-title">
     <div class="dialog-head">
-      <h2 id="planner-title"><svg><use href="#music-list"/></svg>경배와 찬양</h2>
+      <h2 id="planner-title"><svg><use href="#music-list"/></svg><span>경배와 찬양</span></h2>
       <button id="dismiss" aria-label="닫기"><svg><use href="#cross"/></svg></button>
     </div>
     <div class="field">
       <svg><use href="#search"/></svg>
-      <input id="find-song" type="search" placeholder="장 번호, 제목, 가사로 곡 찾기" aria-label="찬양할 곡 검색" autocomplete="off" enterkeyhint="search">
+      <input id="find-song" type="search" placeholder="장 번호, 제목, 가사, 주제로 곡 찾기" aria-label="찬양할 곡 검색" autocomplete="off" enterkeyhint="search">
       <button id="clear-song" aria-label="곡 검색어 지우기" hidden><svg><use href="#cross"/></svg></button>
     </div>
     <div id="matches"></div>
     <h3>찬양 순서 <span id="total" role="status"></span></h3>
     <ol id="playlist"></ol>
-    <button id="start"><svg><use href="#play"/></svg><span>경배와 찬양 시작</span></button>
+    <div id="share-result" role="status" hidden>
+      <span></span>
+      <input id="share-url" aria-label="찬양 순서 공유 링크" readonly>
+    </div>
+    <div class="planner-actions">
+      <button id="share"><svg><use href="#link"/></svg>링크 복사</button>
+      <button id="start"><svg><use href="#play"/></svg><span>경배와 찬양 시작</span></button>
+    </div>
   </dialog>
 </body>
 </html>

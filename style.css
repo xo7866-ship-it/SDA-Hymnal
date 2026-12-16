@@ -99,6 +99,20 @@ kbd { font: 14px sans-serif; padding: 3px 7px; border: 1px solid var(--line); bo
 select { opacity: 0; position: absolute; inset: -6px 0; width: 100% }
 #list, article { overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #929a8f61 transparent }
 #list { padding: 0 13px 20px; flex: 1 }
+#list summary {
+  display: flex; align-items: center; gap: 7px; padding: 11px 10px;
+  border-radius: 8px; cursor: pointer; list-style: none; font-weight: 600;
+}
+#list summary::-webkit-details-marker { display: none }
+#list summary:hover { background: var(--hover) }
+#list summary svg { width: 16px; height: 16px }
+#list summary small { margin: 0 0 0 auto; font-variant-numeric: tabular-nums }
+#list details[open] > summary, .topic-path { color: var(--green) }
+#list details[open] > summary svg { transform: rotate(90deg) }
+#list details details { margin-left: 17px; border-left: 1px solid var(--line) }
+#list details details summary { font-weight: 500; font-size: 15px }
+#list details .open { font-size: 15px; gap: 4px; min-height: 46px }
+#list details .name { white-space: normal; word-break: keep-all; overflow-wrap: anywhere }
 .item { display: flex; align-items: center; padding: 0 8px 0 12px; border-radius: 9px; margin-bottom: 2px }
 .item:hover { background: var(--hover) }
 .item.current { background: var(--mint); font-weight: 650; color: var(--green) }
@@ -214,6 +228,11 @@ article.sheet { padding: 16px; background: white }
 #start { min-height: 48px; background: var(--green); color: var(--paper); font-weight: 650; border-radius: 11px }
 #start svg { width: 17px; height: 17px }
 #start:hover:enabled { filter: brightness(1.12) }
+.planner-actions { display: flex; gap: 8px; flex: none }
+#share { color: var(--green); background: var(--mint); padding-inline: 14px; font-weight: 600 }
+#start { flex: 1 }
+#share-result { font-size: 13px; color: var(--green); margin-bottom: 12px }
+#share-url { display: block; margin-top: 5px; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px; font-size: 14px }
 
 body.worship { display: block }
 .worship header, .worship aside, .banner button span { display: none }
@@ -264,6 +283,8 @@ body.worship { display: block }
   .worship .banner svg { width: 15px }
   .worship:not(.focused) h1 { font-size: 22px }
   #planner { padding: 16px }
+  .planner-actions button { font-size: 14px; gap: 5px }
+  #share { padding-inline: 9px }
 }
 @media (max-width: 400px) {
   #worship span, #service strong svg, #exit svg { display: none }
@@ -277,6 +298,7 @@ body.worship { display: block }
   nav button { min-width: 31px }
   #worship svg { display: none }
   .worship .banner svg { display: none }
+  .planner-actions svg { display: none }
 }
 @media (max-height: 530px) {
   .worship:not(.focused) .banner { min-height: 70px }

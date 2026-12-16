@@ -27,7 +27,7 @@ form.onsubmit = async event => {
     hymnal = JSON.parse(new TextDecoder().decode(await unseal(library.data, "library")));
     password.value = "";
     const script = document.createElement("script");
-    script.src = "app.js";
+    script.src = "app.js?v=2";
     script.onload = () => {
       document.body.classList.remove("locked");
       form.parentElement.remove();
