@@ -92,6 +92,7 @@ header {
 .brand { color: #663722; font: 850 29px var(--serif); gap: 11px; letter-spacing: .045em }
 .dark .brand { color: #ffefd8 }
 .brand img { border-radius: 21% }
+#home:hover { background: transparent }
 nav { gap: 12px; font-weight: 500; font-size: 15px }
 nav button { padding: 0 10px }
 nav [aria-pressed=true] { color: var(--green); background: var(--mint) }
@@ -110,6 +111,47 @@ input::placeholder { color: var(--muted) }
 input::-webkit-search-cancel-button { display: none }
 kbd { font: 14px sans-serif; padding: 3px 7px; border: 1px solid var(--line); border-radius: 5px; background: var(--panel) }
 #clear { min-width: 22px; min-height: 30px }
+#query, label[for="query"] { height: 100%; cursor: text }
+#dial, #show-list, .home main, .home #browse { display: none }
+.home { grid-template-columns: 100%; background: var(--panel) }
+.home #catalog {
+  display: flex; position: static; place-self: center; width: min(100%, 468px);
+  max-height: 100%; overflow: auto; padding: 16px 0; border: none;
+}
+.home.searching #catalog { width: min(100%, 640px); height: 100%; overflow: hidden; padding-bottom: 0 }
+.home.searching #close { display: inline-flex }
+.home:not(.searching) #catalog > :not(.searchbar, #dial),
+.home:not(.searching) :is(#close, kbd, #clear) { display: none }
+.home:not(.searching) .field { height: clamp(54px, 8dvh, 62px); padding-right: 6px }
+.home:not(.searching) #query:not(:placeholder-shown) { font-size: 27px; font-weight: 650; letter-spacing: .06em }
+.home:not(.searching) #show-list {
+  display: inline-flex; flex: none; padding: 0 10px; gap: 5px;
+  font-size: 14px; font-weight: 600; color: var(--green); background: var(--mint);
+}
+#show-list svg { width: 17px }
+.home:not(.searching) #dial {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(8px, 1.5dvh, 14px);
+  margin: clamp(14px, 3dvh, 26px) var(--pad) 0; touch-action: manipulation;
+}
+#dial button {
+  height: clamp(48px, 9dvh, 80px); font-size: 30px; font-weight: 550;
+  background: var(--field); border: 1px solid var(--line); border-radius: 15px;
+  box-shadow: 0 2px 3px #342e160a;
+}
+#dial :is(#reset-number, #erase) { font-size: 16px; color: var(--green); background: var(--panel) }
+#erase svg { width: 26px; height: 26px }
+@media (hover: hover) {
+  #dial button:hover:enabled { background: var(--hover) }
+}
+#dial button:active:enabled { background: var(--mint); border-color: var(--green) }
+#dial #open-number {
+  grid-column: 1 / -1; padding: 0 14px; height: clamp(48px, 8dvh, 62px);
+  font-size: 18px; font-weight: 650; color: var(--paper); background: var(--green);
+}
+#open-number span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+#dial #open-number:disabled { background: var(--mint); color: var(--green); opacity: 1; box-shadow: none }
+#dial #open-number:active:enabled { opacity: .8 }
+#open-number:focus-visible { outline-color: var(--paper); outline-offset: -5px }
 #filters { border-bottom: 1px solid var(--line); margin: 14px var(--pad) 0 }
 #filters button, .toolbar > button {
   color: var(--muted); font-weight: 500; height: 49px; border-radius: 0;
@@ -277,6 +319,8 @@ article.sheet { padding: 16px; background: white }
 
 @media (max-width: 820px), (max-width: 960px) and (max-height: 520px) {
   body { --header-height: 104px; grid-template-columns: 100% }
+  body.home { --header-height: 56px }
+  .home header { grid-template: 1fr / auto 1fr }
   header { --gutter: 14px; display: grid; grid-template: 52px 42px / auto 1fr }
   .brand { font-size: 20px; letter-spacing: -.025em; gap: 6px; white-space: nowrap }
   .brand img { width: 32px; height: 32px }
@@ -329,6 +373,7 @@ article.sheet { padding: 16px; background: white }
   nav { gap: 0 }
 }
 @media (max-width: 355px) {
+  #show-list svg { display: none }
   header { --gutter: 10px }
   .brand { font-size: 17px; gap: 4px }
   .brand img { width: 26px; height: 26px }
@@ -338,6 +383,11 @@ article.sheet { padding: 16px; background: white }
   .planner-actions svg { display: none }
 }
 @media (max-height: 530px) {
+  .home:not(.searching) #catalog { padding-block: 6px }
+  .home:not(.searching) .field { height: 42px }
+  .home:not(.searching) #dial { gap: 5px; margin-top: 6px }
+  #dial button, #dial #open-number { height: 40px; border-radius: 10px }
+  #dial button { font-size: 23px }
   .worship:not(.focused) .banner { min-height: 70px }
   #planner { padding-block: 9px }
   .dialog-head { margin-bottom: 3px }

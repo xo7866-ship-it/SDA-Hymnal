@@ -49,7 +49,7 @@ for (const item of entries) item.topicKey = normalize(item.topic).replace("›",
 function fromHash() {
   return entries[Number(location.hash.slice(1)) - 1];
 }
-let current = fromHash() || entries[14];
+let current = null;
 let filter = "all", collection = "", sheet = false, zoom = 100;
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem("hymnal-v1")) || {}; } catch {}
@@ -117,7 +117,7 @@ function searchDetail(item, term) {
 
 function listItem(item, term) {
   const { number, title } = item;
-  const active = number === current.number;
+  const active = number === current?.number;
   return `<div class="item${active ? " current" : ""}" data-number="${number}">
     <button class="open" aria-current="${active}"><span class="num">${number}장</span>
       <span class="name">${highlight(title,term)}${searchDetail(item,term)}</span></button>
@@ -170,7 +170,7 @@ function togglePin(n) {
   if (pins.has(n)) pins.delete(n);
   else pins.add(n);
   save();
-  markButton();
+  if (current) markButton();
   if (collection === "saved") {
     const top = list.scrollTop;
     renderList();
@@ -182,9 +182,56 @@ function togglePin(n) {
 }
 $("#mark").onclick = () => togglePin(current.number);
 
+function setNumber(value) {
+  query.value = value;
+  const item = entries[Number(value) - 1];
+  $("#open-number").disabled = !item;
+  $("#open-number span").textContent = item ? item.number + "장 " + item.title :
+    value ? "1~" + entries.length + "장을 입력해 주세요" : "찬미가 열기";
+}
+function showHome() {
+  current = null;
+  filter = "all";
+  collection = "";
+  sheet = false;
+  body.classList.remove("worship", "searching");
+  body.classList.add("home");
+  focusMode(false);
+  drawer(false);
+  document.title = "SDA찬미가";
+  pressed($("#history"), false);
+  pressed($("#saved"), false);
+  setNumber("");
+}
+$("#home").onclick = () => {
+  if (location.hash) history.pushState(null, "", location.href.split("#")[0]);
+  showHome();
+};
+function dial(key) {
+  if (key === "Enter") openEntry(entries[Number(query.value) - 1]);
+  else if (key === "Backspace") setNumber(query.value.slice(0, -1));
+  else if (key === "Escape") setNumber("");
+  else if (query.value.length < 3) setNumber(query.value.replace(/^0/, "") + key);
+}
+$("#dial").onclick = event => {
+  const button = event.target.closest("button");
+  if (!button) return;
+  const keys = {"reset-number": "Escape", erase: "Backspace", "open-number": "Enter"};
+  dial(keys[button.id] || button.textContent);
+};
+$("#show-list").onclick = () => showCollection("");
+query.onfocus = () => {
+  if (!current && !body.classList.contains("searching")) {
+    body.classList.add("searching");
+    renderList();
+  }
+};
+
 function drawer(open) {
-  body.classList.toggle("drawer", open && mobile.matches);
-  $("main").inert = $("header").inert = open && mobile.matches;
+  if (!current && open) body.classList.add("searching");
+  const overlay = open && mobile.matches && !!current;
+  body.classList.toggle("drawer", overlay);
+  $("main").inert = $("header").inert = overlay;
   if (!open) query.blur();
 }
 function search() {
@@ -194,12 +241,12 @@ function search() {
     filter = "all";
     renderList();
   }
-  drawer(true);
+  if (current) drawer(true);
   query.focus({preventScroll: true});
   query.select();
 }
 $("#browse").onclick = search;
-$("#close").onclick = $("#backdrop").onclick = () => drawer(false);
+$("#close").onclick = $("#backdrop").onclick = () => current ? drawer(false) : showHome();
 mobile.onchange = () => drawer(false);
 query.oninput = renderList;
 query.onkeydown = event => {
@@ -300,13 +347,18 @@ function reveal(block) {
 }
 function openEntry(item, push = true) {
   if (!item) return;
+  const fromDial = !current && !body.classList.contains("searching");
+  body.classList.remove("home", "searching");
+  if (fromDial) query.value = "";
   current = item;
   if (push && songs === personalSongs && fromHash() !== item) history.pushState(null, "", "#" + item.number);
   recent = [item.number, ...recent.filter(n => n !== item.number)].slice(0, 30);
   save();
   drawer(false);
-  if (collection === "history") renderList();
-  else {
+  if (fromDial || collection === "history") {
+    renderList();
+    reveal("center");
+  } else {
     const last = list.querySelector(".current");
     last?.classList.remove("current");
     last?.firstElementChild.setAttribute("aria-current", "false");
@@ -344,8 +396,16 @@ function focusMode(enabled) {
 $("#focus").onclick = () => focusMode(!body.classList.contains("focused"));
 document.addEventListener("keydown", event => {
   if (planner.open || event.isComposing || event.ctrlKey || event.altKey || event.metaKey) return;
+  if (!current && !body.classList.contains("searching") && /^(\d|Backspace|Escape|Enter)$/.test(event.key)) {
+    if (event.key === "Enter" && event.target.closest("button")) return;
+    event.preventDefault();
+    dial(event.key);
+    if (/^\d$/.test(event.key)) $("#open-number").focus();
+    return;
+  }
   if (event.key === "Escape") {
-    if (position >= 0 && !body.classList.contains("focused")) endService();
+    if (!current) showHome();
+    else if (position >= 0 && !body.classList.contains("focused")) endService();
     else if (body.classList.contains("drawer")) drawer(false);
     else if (event.target === query) query.blur();
     else focusMode(false);
@@ -355,7 +415,7 @@ document.addEventListener("keydown", event => {
     event.preventDefault();
     search();
   }
-  if (body.classList.contains("drawer") || (sheet && page.scrollWidth > page.clientWidth)) return;
+  if (!current || body.classList.contains("drawer") || (sheet && page.scrollWidth > page.clientWidth)) return;
   if (event.key === "ArrowLeft") $("#prev").click();
   if (event.key === "ArrowRight") $("#next").click();
 });
@@ -380,7 +440,9 @@ function openLink() {
     alert("찬양 순서 링크에 잘못된 장 번호가 있습니다. 링크를 다시 확인해 주세요.");
     history.replaceState(null, "", location.pathname);
   }
-  openEntry(fromHash() || entries[14], false);
+  const item = fromHash();
+  if (item) openEntry(item, false);
+  else showHome();
 }
 
 $("#share").onclick = async () => {
@@ -438,7 +500,7 @@ function endService() {
 
 function renderMatches() {
   const term = normalize(songQuery.value);
-  const found = term ? findEntries(hymns, term) : current.reading ? [] : [current];
+  const found = term ? findEntries(hymns, term) : current && !current.reading ? [current] : [];
   $("#clear-song").hidden = !songQuery.value;
   matches.innerHTML = found.map(item => {
     const {number, title} = item;
@@ -527,6 +589,5 @@ playlist.onclick = event => {
 };
 
 setTheme(!!saved.dark);
-renderList();
 openLink();
 reveal("center");
