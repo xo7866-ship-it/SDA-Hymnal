@@ -3,7 +3,7 @@ let hymnal, accessKey;
 const decodeBytes = value => Uint8Array.from(atob(value), char => char.charCodeAt(0));
 
 function unseal(data, name) {
-  const bytes = decodeBytes(data);
+  const bytes = typeof data === "string" ? decodeBytes(data) : data;
   return crypto.subtle.decrypt({
     name: "AES-GCM", iv: bytes.subarray(0, 12), additionalData: new TextEncoder().encode(name)
   }, accessKey, bytes.subarray(12));
@@ -43,7 +43,7 @@ async function unlockLibrary() {
 
 function showHymnal() {
   const script = document.createElement("script");
-  script.src = "app.js?v=6";
+  script.src = "app.js?v=7";
   script.onload = () => {
     document.body.classList.remove("locked");
     form.parentElement.remove();
@@ -119,6 +119,33 @@ form.onsubmit = async event => {
 };
 
 restoreAccess();
+
+// The downloadable archive uses script payloads because file: pages cannot fetch binary files.
+const trackData = new Map();
+async function loadRecording(number, signal) {
+  const path = "audio/" + number;
+  let data;
+  if (location.protocol === "file:") {
+    const script = document.createElement("script");
+    script.src = path + ".js";
+    try {
+      await new Promise((resolve, reject) => {
+        script.onload = resolve;
+        script.onerror = reject;
+        document.head.append(script);
+      });
+      data = trackData.get(number);
+    } finally {
+      trackData.delete(number);
+      script.remove();
+    }
+  } else {
+    const response = await fetch(path + ".bin", {signal});
+    if (!response.ok) throw new Error("Audio " + response.status);
+    data = new Uint8Array(await response.arrayBuffer());
+  }
+  return new Blob([await unseal(data, path)], {type:"audio/mp4"});
+}
 
 // Script payloads keep individual scores available from a local file as well as HTTPS.
 const scoreData = new Map();

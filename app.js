@@ -190,6 +190,7 @@ function setNumber(value) {
     value ? "1~" + entries.length + "장을 입력해 주세요" : "찬미가 열기";
 }
 function showHome() {
+  stopRecording();
   current = null;
   filter = "all";
   collection = "";
@@ -345,8 +346,84 @@ function renderPage() {
 function reveal(block) {
   list.querySelector(".current")?.scrollIntoView({block});
 }
+
+const audio = $("#recording");
+const listen = $("#listen");
+const seek = $("#seek");
+const audioStatus = $("#audio-status");
+let trackRequest;
+
+function showPlayback() {
+  const playing = !audio.paused;
+  listen.classList.toggle("playing", playing);
+  $("#listen use").setAttribute("href", playing ? "#pause" : "#play");
+  $("#listen span").textContent = playing ? "멈춤" : "재생";
+  label(listen, playing ? "일시정지" : "찬미가 재생");
+}
+function stopRecording() {
+  trackRequest?.abort();
+  trackRequest = null;
+  if (audio.src) {
+    audio.pause();
+    URL.revokeObjectURL(audio.src);
+    audio.removeAttribute("src");
+    audio.load();
+  }
+  listen.disabled = false;
+  showPlayback();
+  $("#player").hidden = $("#timeline").hidden = true;
+  audioStatus.textContent = "";
+}
+function timeLabel(seconds) {
+  return Math.floor(seconds / 60) + ":" + String(Math.floor(seconds % 60)).padStart(2, "0");
+}
+audio.ontimeupdate = () => {
+  seek.value = audio.currentTime;
+  $("#elapsed").textContent = timeLabel(audio.currentTime);
+};
+audio.onloadedmetadata = () => {
+  seek.max = audio.duration;
+  $("#duration").textContent = timeLabel(audio.duration);
+  $("#timeline").hidden = false;
+  audio.ontimeupdate();
+};
+seek.oninput = () => { audio.currentTime = Number(seek.value); };
+audio.onplay = audio.onpause = audio.onended = showPlayback;
+$("#stop").onclick = stopRecording;
+listen.onclick = async () => {
+  if (!audio.paused) return audio.pause();
+  const request = trackRequest = new AbortController();
+  $("#player").hidden = false;
+  audioStatus.textContent = "";
+  try {
+    if (!audio.src) {
+      listen.disabled = true;
+      audioStatus.textContent = "음원을 불러오는 중…";
+      const blob = await loadRecording(current.number, request.signal);
+      if (request.signal.aborted) return;
+      audio.src = URL.createObjectURL(blob);
+      listen.disabled = false;
+      audioStatus.textContent = "";
+    }
+    await audio.play();
+  } catch (error) {
+    if (request.signal.aborted || error.name === "AbortError") return;
+    if (error.name === "NotAllowedError") {
+      audioStatus.textContent = "재생을 한 번 더 눌러 주세요.";
+      return;
+    }
+    stopRecording();
+    $("#player").hidden = false;
+    audioStatus.textContent = "음원을 열지 못했습니다. 다시 눌러 주세요.";
+  }
+};
+
 function openEntry(item, push = true) {
   if (!item) return;
+  stopRecording();
+  const missing = [124, 608, 759].includes(item.number);
+  listen.hidden = item.reading || missing;
+  $("#no-track").hidden = !missing;
   const fromDial = !current && !body.classList.contains("searching");
   body.classList.remove("home", "searching");
   if (fromDial) query.value = "";

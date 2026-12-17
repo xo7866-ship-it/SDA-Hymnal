@@ -9,10 +9,10 @@
   <script>
     if (navigator.standalone) document.documentElement.classList.add("ios-home");
   </script>
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=7">
   <script defer src="sealed/library.js"></script>
   <script defer src="themes.js"></script>
-  <script defer src="access.js?v=6"></script>
+  <script defer src="access.js?v=7"></script>
 </head>
 <body class="locked">
   <div id="status-edge" aria-hidden="true"></div>
@@ -43,6 +43,7 @@
     <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
     <symbol id="link" viewBox="0 0 24 24"><path d="m9 15 6-6m-4-2 3-3a4.25 4.25 0 0 1 6 6l-3 3m-4 4-3 3a4.25 4.25 0 0 1-6-6l3-3"/></symbol>
     <symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l13-8Z" fill="currentColor"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
   </svg>
   <header>
     <button class="brand" id="home" aria-label="SDA찬미가 첫 화면" title="첫 화면">
@@ -115,6 +116,8 @@
     <div class="toolbar">
       <button id="words"><svg><use href="#lines"/></svg><span>가사</span></button>
       <button id="score"><svg><use href="#notes"/></svg>악보</button>
+      <button id="listen" hidden><svg><use href="#play"/></svg><span>재생</span></button>
+      <span id="no-track" hidden>음원 없음</span>
       <div class="actions">
         <button id="mark" aria-label="북마크 추가"><svg><use href="#bookmark"/></svg></button>
         <i></i>
@@ -123,6 +126,16 @@
         <i></i>
         <button id="focus" aria-label="집중 모드"><svg><use href="#expand"/></svg></button>
       </div>
+    </div>
+    <div id="player" hidden>
+      <audio id="recording" preload="none"></audio>
+      <span id="audio-status" role="status"></span>
+      <div id="timeline" hidden>
+        <span id="elapsed">0:00</span>
+        <input type="range" id="seek" aria-label="재생 위치" min="0" value="0" step="0.1">
+        <span id="duration"></span>
+      </div>
+      <button id="stop" aria-label="재생 중지 및 닫기" title="재생 중지 및 닫기"><svg><use href="#cross"/></svg></button>
     </div>
     <article id="page" tabindex="0" aria-label="본문"></article>
   </main>
