@@ -43,7 +43,7 @@ async function unlockLibrary() {
 
 function showHymnal() {
   const script = document.createElement("script");
-  script.src = "app.js?v=7";
+  script.src = "app.js?v=8";
   script.onload = () => {
     document.body.classList.remove("locked");
     form.parentElement.remove();
@@ -120,18 +120,19 @@ form.onsubmit = async event => {
 
 restoreAccess();
 
-// The downloadable archive uses script payloads because file: pages cannot fetch binary files.
+const publishedSite = "https://xo7866-ship-it.github.io/SDA-Hymnal/";
+// file: pages can load local scripts, but cannot fetch local binary files.
 const trackData = new Map();
 async function loadRecording(number, signal) {
   const path = "audio/" + number;
+  const local = location.protocol === "file:";
   let data;
-  if (location.protocol === "file:") {
+  if (local) {
     const script = document.createElement("script");
     script.src = path + ".js";
     try {
-      await new Promise((resolve, reject) => {
-        script.onload = resolve;
-        script.onerror = reject;
+      await new Promise(resolve => {
+        script.onload = script.onerror = resolve;
         document.head.append(script);
       });
       data = trackData.get(number);
@@ -139,8 +140,11 @@ async function loadRecording(number, signal) {
       trackData.delete(number);
       script.remove();
     }
-  } else {
-    const response = await fetch(path + ".bin", {signal});
+  }
+  // A source checkout may contain only .bin files. Fetch the encrypted copy on demand.
+  if (!data) {
+    const url = (local ? publishedSite : "") + path + ".bin";
+    const response = await fetch(url, {signal, credentials:"omit", referrerPolicy:"no-referrer"});
     if (!response.ok) throw new Error("Audio " + response.status);
     data = new Uint8Array(await response.arrayBuffer());
   }

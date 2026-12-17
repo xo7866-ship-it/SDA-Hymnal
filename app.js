@@ -414,7 +414,9 @@ listen.onclick = async () => {
     }
     stopRecording();
     $("#player").hidden = false;
-    audioStatus.textContent = "음원을 열지 못했습니다. 다시 눌러 주세요.";
+    audioStatus.textContent = location.protocol === "file:" ?
+      "오프라인 음원 파일과 인터넷 연결을 확인해 주세요." :
+      "음원을 열지 못했습니다. 다시 눌러 주세요.";
   }
 };
 
@@ -523,8 +525,7 @@ function openLink() {
 }
 
 $("#share").onclick = async () => {
-  const url = new URL(location.protocol === "file:" ?
-    "https://xo7866-ship-it.github.io/SDA-Hymnal/" : location.origin + location.pathname);
+  const url = new URL(location.protocol === "file:" ? publishedSite : location.origin + location.pathname);
   url.hash = "praise=" + songs.map(item => item.number).join("-");
   const field = $("#share-url");
   field.value = url.href;
