@@ -43,7 +43,7 @@ async function unlockLibrary() {
 
 function showHymnal() {
   const script = document.createElement("script");
-  script.src = "app.js?v=8";
+  script.src = "app.js?v=9";
   script.onload = () => {
     document.body.classList.remove("locked");
     form.parentElement.remove();

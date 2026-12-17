@@ -352,6 +352,68 @@ const listen = $("#listen");
 const seek = $("#seek");
 const audioStatus = $("#audio-status");
 let trackRequest;
+let speed = 100, pitch = 0;
+let soundContext, source, shifter, pitchLoading = false, pitchUnavailable = false;
+
+function updateTuning() {
+  audio.preservesPitch = true;
+  audio.playbackRate = speed / 100;
+  $("#speed").value = audio.playbackRate.toFixed(2) + "×";
+  $("#pitch").value = pitchUnavailable ? "불가" : pitchLoading ? "…" :
+    pitch ? (pitch > 0 ? "+" : "") + pitch : "원키";
+  $("#slower").disabled = speed <= 50;
+  $("#faster").disabled = speed >= 150;
+  $("#lower").disabled = pitchLoading || pitchUnavailable || pitch <= -6;
+  $("#higher").disabled = pitchLoading || pitchUnavailable || pitch >= 6;
+  $("#reset-tuning").disabled = speed === 100 && pitch === 0;
+}
+// Keep the unshifted recording on a direct path, without processing latency.
+function setPitch(next) {
+  if (next) shifter.schedule({active: true, semitones: next});
+  if (next && !pitch) {
+    source.disconnect();
+    source.connect(shifter);
+    shifter.connect(soundContext.destination);
+  } else if (!next && pitch) {
+    source.disconnect();
+    shifter.disconnect();
+    source.connect(soundContext.destination);
+  }
+  pitch = next;
+  updateTuning();
+}
+function resetTuning() {
+  speed = 100;
+  setPitch(0);
+}
+async function changePitch(step) {
+  if (shifter) return setPitch(pitch + step);
+  const item = current;
+  pitchLoading = true;
+  updateTuning();
+  try {
+    soundContext = new AudioContext();
+    await soundContext.resume();
+    shifter = await SignalsmithStretch(soundContext, {
+      numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1]
+    });
+    source = soundContext.createMediaElementSource(audio);
+    source.connect(soundContext.destination);
+    if (audio.paused) soundContext.suspend();
+  } catch {
+    pitchUnavailable = true;
+    soundContext?.close();
+    soundContext = null;
+  }
+  pitchLoading = false;
+  if (!pitchUnavailable && item === current && trackRequest) setPitch(step);
+  else updateTuning();
+}
+$("#slower").onclick = () => { speed -= 5; updateTuning(); };
+$("#faster").onclick = () => { speed += 5; updateTuning(); };
+$("#lower").onclick = () => changePitch(-1);
+$("#higher").onclick = () => changePitch(1);
+$("#reset-tuning").onclick = resetTuning;
 
 function showPlayback() {
   const playing = !audio.paused;
@@ -363,8 +425,10 @@ function showPlayback() {
 function stopRecording() {
   trackRequest?.abort();
   trackRequest = null;
+  resetTuning();
   if (audio.src) {
     audio.pause();
+    if (source) soundContext.suspend();
     URL.revokeObjectURL(audio.src);
     audio.removeAttribute("src");
     audio.load();
@@ -388,10 +452,19 @@ audio.onloadedmetadata = () => {
   audio.ontimeupdate();
 };
 seek.oninput = () => { audio.currentTime = Number(seek.value); };
-audio.onplay = audio.onpause = audio.onended = showPlayback;
+audio.onplay = () => {
+  if (source && !audio.paused && soundContext.state === "suspended") soundContext.resume();
+  showPlayback();
+};
+audio.onended = showPlayback;
+audio.onpause = () => {
+  if (audio.paused && source) soundContext.suspend();
+  showPlayback();
+};
 $("#stop").onclick = stopRecording;
 listen.onclick = async () => {
   if (!audio.paused) return audio.pause();
+  if (soundContext && soundContext.state !== "running") soundContext.resume();
   const request = trackRequest = new AbortController();
   $("#player").hidden = false;
   audioStatus.textContent = "";

@@ -9,10 +9,11 @@
   <script>
     if (navigator.standalone) document.documentElement.classList.add("ios-home");
   </script>
-  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="style.css?v=9">
   <script defer src="sealed/library.js"></script>
   <script defer src="themes.js"></script>
-  <script defer src="access.js?v=8"></script>
+  <script defer src="stretch.js"></script>
+  <script defer src="access.js?v=9"></script>
 </head>
 <body class="locked">
   <div id="status-edge" aria-hidden="true"></div>
@@ -136,6 +137,21 @@
         <span id="duration"></span>
       </div>
       <button id="stop" aria-label="재생 중지 및 닫기" title="재생 중지 및 닫기"><svg><use href="#cross"/></svg></button>
+      <div id="tuning">
+        <div role="group" aria-label="재생 속도">
+          <button id="slower" aria-label="속도 0.05배 낮추기">−</button>
+          <span>속도<output id="speed">1.00×</output></span>
+          <button id="faster" aria-label="속도 0.05배 높이기">+</button>
+        </div>
+        <div role="group" aria-label="음정" title="음원만 반음 단위로 조절합니다">
+          <button id="lower" aria-label="음정 반음 내리기">−</button>
+          <span>음정<output id="pitch">원키</output></span>
+          <button id="higher" aria-label="음정 반음 올리기">+</button>
+        </div>
+        <button id="reset-tuning" aria-label="속도와 음정 초기화" title="속도와 음정 초기화">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>
+        </button>
+      </div>
     </div>
     <article id="page" tabindex="0" aria-label="본문"></article>
   </main>

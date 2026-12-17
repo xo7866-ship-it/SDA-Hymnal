@@ -248,7 +248,24 @@ h1 { width: 53%; margin: 0; font: 800 clamp(31px, 3vw, 48px)/1.36 var(--serif); 
 #audio-status:not(:empty) + #timeline:not([hidden]) { display: none }
 #seek { accent-color: var(--green); cursor: pointer; margin: 0; height: 36px }
 #seek:focus-visible { outline: 2px solid var(--green) !important }
-#stop { margin-left: auto }
+#stop { margin-left: auto; order: 1 }
+#tuning, #tuning [role=group] { display: flex; align-items: center; justify-content: center }
+#tuning { gap: 8px; touch-action: manipulation }
+#timeline[hidden] ~ #tuning, #audio-status:not(:empty) ~ #tuning { display: none }
+#tuning [role=group] { background: var(--paper); border-radius: 12px }
+#tuning button { font-size: 21px; font-weight: 500 }
+#tuning span { text-align: center; font-size: 12px; color: var(--muted); line-height: 1.2 }
+#tuning output { display: inline-block; min-width: 52px; color: var(--green); font-size: 14px; font-weight: 700 }
+@media (max-width: 559px), (min-width: 821px) and (max-width: 929px) {
+  #player:not([hidden]) { flex-wrap: wrap; row-gap: 0 }
+  #stop { order: 0 }
+  #tuning { width: 100%; padding-bottom: 6px; gap: 6px }
+}
+@media (max-width: 430px) {
+  #tuning [role=group] { flex: 1; justify-content: space-between }
+  #tuning output { display: block; min-width: 0; font-size: 13px }
+  #tuning button { min-height: 42px }
+}
 .actions { margin-left: auto; gap: 8px }
 .actions button { font-size: 15px; gap: 1px; min-width: 40px; font-weight: 500 }
 .actions span { font-size: 17px }
@@ -367,7 +384,7 @@ article.sheet { padding: 16px; background: white }
   .toolbar > button { height: 48px; font-size: 15px; min-width: 64px; gap: 5px }
   #listen { padding: 0 9px; margin-left: 4px; font-size: 14px; gap: 3px }
   #player { font-size: 13px; padding: 1px 8px 1px 14px }
-  #player:not([hidden]), #timeline:not([hidden]) { gap: 8px }
+  #player:not([hidden]), #timeline:not([hidden]) { column-gap: 8px }
   #no-track { margin-left: 5px; font-size: 12px }
   .actions { gap: 0 }
   .actions button { min-width: 36px }
